@@ -126,11 +126,7 @@ export function TemplateManagerPanel() {
         return false
       }
 
-      if (!selectedActivityTypeId) {
-        return true
-      }
-
-      if (template.activityTypeId !== selectedActivityTypeId) {
+      if (selectedActivityTypeId && template.activityTypeId !== selectedActivityTypeId) {
         return false
       }
 

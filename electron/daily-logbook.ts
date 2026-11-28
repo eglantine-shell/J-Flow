@@ -50,7 +50,7 @@ const buildCompletedSnapshotItems = (appData: AppData, dateKey: string): Logbook
       (item) =>
         item.status === 'completed' &&
         item.completedAt &&
-        item.completedAt.slice(0, 10) === dateKey,
+        toDateKey(new Date(item.completedAt)) === dateKey,
     )
     .sort((left, right) => {
       const completedAtCompare = (left.completedAt ?? '').localeCompare(right.completedAt ?? '')
@@ -144,7 +144,7 @@ const buildDeletedSnapshotItems = (appData: AppData, dateKey: string): LogbookSn
       (item) =>
         item.status === 'deleted' &&
         item.deletedAt &&
-        item.deletedAt.slice(0, 10) === dateKey,
+        toDateKey(new Date(item.deletedAt)) === dateKey,
     )
     .sort(
       (left, right) =>

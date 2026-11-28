@@ -1,5 +1,116 @@
 # Dev Log
 
+## 2026-11-28（V3.2.1：GitHub Release 发布）
+
+### 用户授权与发布安排
+- 用户明确要求检查 GitHub 更新方式并直接上传 Release。
+- 远端最新 Release 为 `v3.2.0`；远端 main 与本地 HEAD 均为 `61b62a42f05d865524cd58b49d79d66fd4397690`。
+- main 推送会自动触发 GitHub Pages，而本轮仅验收桌面版；源码提交到 `codex/release-v3.2.1` 并建立 `v3.2.1` 标签，保持既有网页部署。
+- 新增 `docs/release-v3.2.1.md` 作为本次发布说明；如实区分可安装的 macOS DMG 与 Windows 源码交接 ZIP，不重传旧 exe 冒充新版本。
+- GitHub 连接器不提供 Release 附件上传接口，本轮使用本机已配置的 GitHub 认证；先建立草稿，核对附件后再公开。
+
+### 发布进度
+- 待提交对应源码、推送发布分支 / 标签，上传 macOS DMG / blockmap、Windows 源码 ZIP / 校验文件与统一 `SHA256SUMS.txt`。
+- Windows 已交付的 ZIP 保持原始字节和校验值；它的业务代码、测试、版本配置和锁文件会与发布源码核对，后续仅发布记录发生更新。
+- 未修改业务逻辑、CI 流程或既有 Release，未改变未公证的自用分发方式。
+
+## 2026-11-28（V3.2.1：Windows 源码交接包）
+
+### 本轮目标与修改
+- 用户要求为 Windows 准备当前修复版交接包，本轮不新增业务修复、不在 Mac 交叉生成 Windows exe。
+- 新增 `windows-handoff-v3.2.1.md`，包含版本、三项修复、已有验证基线、环境 / 图标 / 打包步骤、真机点检及产物回传要求。
+- 生成 `J-Flow-V3.2.1-win-handoff-source-20261128.zip` 与同名 `.zip.sha256`；ZIP 根目录直接包含 `package.json`，随包提供最新文档及未提交的新增回归测试。
+- 复制 `build/icon.png` 作为 Windows 构建资源，其余依赖 / 构建结果在目标机生成；不携带 Mac runtime、本地用户数据、环境文件、旧 ZIP 或缓存。
+
+### 验证与交付
+- ZIP 含 143 个文件，约 3 MiB；CRC、全部入包文件与当前工作区逐字节一致、必需文档 / 新增测试 / 图标 / Windows 脚本、Windows 文件名兼容、版本与 artifact 命名、可写 PNG 均通过检查。
+- 排除 `.git`、依赖 / 缓存、构建产物、旧 ZIP / 校验文件、`.env*`、数据库 / 备份及临时文件；保留本轮实际修改与源代码中原有文件。
+- 最终 SHA256 写入包外同名校验文件，避免 ZIP 自身哈希与包内文档循环依赖；包内文档更新后重新生成并再次执行完整校验。
+- 不重跑未变更代码的业务测试；Mac 专项 24 项通过、源码全量 126 通过 / 1 既有失败、前端 32 处既有类型诊断均如实列入交接说明。
+- 已注明 Windows SQLite 清理 `EBUSY` 的历史风险，Windows 构建和真机验证仍待接收端执行。
+- 更新 `handoff.md`、`task-list.md`、`README.md` 的交接入口；本轮未修改业务代码、未发布安装包，也未删除旧交接包。
+
+## 2026-11-28（V3.2.1：用户验收后 macOS 打包）
+
+### 本轮目标与修改
+- 用户已确认 Electron 独立副本测试可用，并要求打包。
+- 将已确认的排序 / 日志日期 / 种草场景筛选修复作为 `3.2.1` 补丁版本交付，保留旧 V3.2 安装包。
+- `package.json`：版本更新为 `3.2.1`；macOS / Windows artifact 命名同步为 `V3.2.1`，避免后续误将新源码打包成旧版本名。
+- 本轮只生成当前 Mac 的 DMG；Windows V3.2.1 尚未打包，原有 V3.2 exe / 源码 ZIP 不包含本轮修复。
+
+### 打包结果与验证
+- `corepack pnpm run package:mac`：通过，包含图标同步、renderer 构建、Electron 编译及标准 electron-builder DMG 打包。
+- 产物：
+  - `release/J-Flow-V3.2.1.dmg`（119999404 bytes，约 114.4 MiB）
+  - `release/J-Flow-V3.2.1.dmg.blockmap`（127348 bytes）
+  - `release/mac-arm64/J-Flow.app`
+- SHA256：
+  - DMG：`53e6cb8bdd4a3312397e16b2feba680e04bf3584d409c055b731d3cfcb1b3fdb`
+  - blockmap：`989995cc4a71fab275eb6524199d6969b6d087dd62ad219ca27e91fd716e6fc7`
+- `hdiutil verify`、`hdiutil imageinfo`、只读挂载检查通过，校验后已卸载挂载点。
+- 包内 `CFBundleShortVersionString / CFBundleVersion = 3.2.1`，`CFBundleIdentifier = com.jflow.desktop`，图标 `icon.icns / icon.png` 存在。
+- `codesign --verify --deep --strict release/mac-arm64/J-Flow.app`：通过。electron-builder 使用 ad-hoc 签名，未使用开发者证书、未公证。
+- app.asar 内主进程 / preload / 重复生成 / 自动日志文件与当前构建结果逐文件一致；renderer HTML 和所有 asset 也一致。挂载 DMG 中的 app.asar 与上述已检查 archive 校验值一致。
+- archive 不包含 `.test.js`、`test-fixtures`、临时测试启动脚本或用户 SQLite 数据。
+- 打包提示仅有既有 Vite 大 chunk、package.json 缺 description / author、Windows `icon.ico` 在 Mac 工作区不存在、Node DEP0190 与跳过公证信息；未改动业务代码或打包脚本来压制提示。
+
+### 交付边界
+- 用户已确认独立副本 Electron 手工测试可用；新 DMG 尚未安装到 `/Applications`，未替换正在运行的正式版。
+- 未发布 GitHub Release、未生成 Windows V3.2.1 exe；旧 V3.2 DMG / exe 和旧源码 ZIP 保留。
+- README、task-list、handoff 已更新产物与平台状态；历史日志 / 旧排序回填和先前其他疑点仍不扩入此次补丁。
+
+## 2026-11-28（使用排查：修复已确认的 2 / 3 / 4）
+
+### 本轮范围与修改
+- 用户已确认修复计划，仅处理已复现的三项使用问题：
+  - 重复 Todo 的当天手动排序、日夜归属被自动生成覆盖。
+  - 日志按 UTC 日期截取，导致本地凌晨完成 / 删除事项归到前一天。
+  - 种草清单选择“全部”时提前返回，导致场景筛选失效。
+- `electron/selected-date-state.ts` 与 `src/features/recurrence/auto-generated.ts`：已有实例保留 `sortOrder / timeBlock / timeBlockSource`；新实例仍继承模板默认值。
+- `electron/daily-logbook.ts` 与 `src/features/logbook/logbook-service.ts`：完成 / 删除归档复用现有 `toDateKey(new Date(timestamp))`，按本地日期判断。
+- `src/features/templates/TemplateManagerPanel.tsx`：清单条件仅在选中具体清单时排除不匹配条目，继续独立执行场景筛选。
+- 回归测试文件：
+  - `electron/selected-date-state.test.ts`
+  - `src/features/recurrence/auto-generated.test.ts`（新增）
+  - `electron/daily-logbook.test.ts`
+  - `src/features/logbook/logbook-service.test.ts`
+
+### 关键决策与边界
+- 依照现有 `product-rules.md` 修复，无新增产品规则、持久化字段、依赖或数据库 migration。
+- 保留既有改期、模板编辑、后续新实例生成及多场景任一命中的行为。
+- 不批量重算历史日志，不自动恢复已被覆盖的旧排序；原始时间戳和日志备注继续保留。
+- 先前排查的自动保存、同步问题及前端类型检查基线不扩入本轮修复范围。
+
+### 验证结果
+- 修复前新增回归用例已复现排序覆盖与 UTC 日期归档问题（10 项失败，14 项通过）。
+- `corepack pnpm exec vitest run electron/selected-date-state.test.ts src/features/recurrence/auto-generated.test.ts electron/daily-logbook.test.ts src/features/logbook/logbook-service.test.ts`：24 项全部通过。
+  - 同组排序、跨日夜调整、切到另一天再返回、重复准备不额外写入。
+  - 后续新实例仍使用模板默认值，已改到未来的实例保留计划日期。
+  - 日志在 `Asia/Shanghai` 下覆盖 00:00、07:59、08:00、23:59，及正 / 负时区偏移时间戳。
+  - 完成 / 删除事项按本地日期进入日志；刷新已有日志时保留备注与 `generatedAt`。
+- `corepack pnpm exec vitest run --exclude '**/dist-electron/**'`：126 项通过、1 项既有失败。
+  - 既有失败：`src/db/storage.desktop.test.ts` 的模拟 `window` 缺少 `location`，在教学态检测访问 `window.location.search` 时出错；与本轮修改无关，未修改该测试或生产存储逻辑。
+- `corepack pnpm exec tsc -p electron/tsconfig.json --noEmit`：通过。
+- `corepack pnpm run build:desktop`：通过，仅有既有 Vite 大 chunk 提示。
+- `corepack pnpm exec tsc -p tsconfig.app.json --noEmit --incremental false`：仍有 32 处既有类型报错；与修改前逐条对照（忽略行号位移），无新增或变化。
+- 种草筛选采用临时内存组件 smoke 验证：实际组件事件与渲染结果覆盖“全部 + 场景”“具体清单 + 场景”、多场景任一命中、取消场景、切换清单保留场景条件、计数以及筛选后的兴趣排序，8 项通过；未为这一处条件修正引入新框架或生产辅助层。
+- `git diff --check`：通过。
+
+### 交付与剩余边界
+- `handoff.md` 已更新本轮有效状态。
+- 本节记录打包前修复阶段；随后用户已确认 Electron 独立副本测试通过并要求打包，交付结果见上方 V3.2.1 记录。
+- 既有旧排序与历史日志不做自动回填。
+- 上一轮其他疑点及既有测试 / 类型报错继续保留待确认状态。
+
+### Electron 测试版已启动（用户后续请求）
+- 再次运行 `corepack pnpm run build:desktop`，通过。
+- 检测到 `/Applications/J-Flow.app` 正式版正在运行，因此通过 SQLite 只读在线备份创建独立测试副本，不与正式版共用数据库。
+- 测试目录：`/private/tmp/jflow-fix234-preview-ya14rS/data`。
+- 临时启动入口：`/private/tmp/jflow-fix234-preview-ya14rS/bootstrap.cjs`，加载当前工作区 `dist-electron/main.js` 和已构建 renderer。
+- 副本中清除同步目标与旧同步结果；测试时不会自动同步正式目录。
+- 测试窗口标题：`J-Flow 修复测试版（独立副本）`。
+- 已通过原生窗口确认 Todo 主界面和副本数据正常显示，交给用户测试；正式数据未改写，测试操作仅保存在上述临时目录。
+
 ## 2026-07-18（V3.2：坚果云本地文件夹同步 `.tmp` 写入兼容热修）
 
 ### 本轮目标

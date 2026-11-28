@@ -5,8 +5,9 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { prepareSelectedDateState } from './selected-date-state'
-import { getSqliteAppData, replaceSqliteSnapshot } from './sqlite'
+import { getSqliteAppData, replaceSqliteSnapshot, updateSqliteDayPlanItem } from './sqlite'
 import { sqliteTestSeedAppData } from './test-fixtures'
+import type { TaskTemplate, TimeBlock } from './types'
 
 const tempDirectories: string[] = []
 
@@ -25,6 +26,69 @@ afterEach(async () => {
 })
 
 describe('electron/selected-date-state', () => {
+  it.each<TimeBlock>(['day', 'night'])(
+    'preserves a recurring occurrence reordered into %s without changing the next occurrence',
+    async (timeBlock) => {
+      const dataPath = await createTempDirectory('j-flow-recurring-order-')
+      const template: TaskTemplate = {
+        id: 'recurring-order',
+        templateKind: 'todo_recurring',
+        title: '每日事项',
+        date: '2026-05-20',
+        timeBlock: 'day',
+        timeBlockSource: 'default_day',
+        sceneTagIds: [],
+        interestLevel: 2,
+        isNecessary: false,
+        requiresPreparation: false,
+        preparationNotes: '',
+        recurrence: 'daily',
+        repeatType: 'calendar',
+        repeatIntervalUnit: 'day',
+        repeatIntervalValue: 1,
+        isSegmented: false,
+        isStepped: false,
+        currentStep: '',
+        nextStep: '',
+        plannedSteps: [],
+        createdAt: '2026-05-20T09:00:00.000Z',
+        updatedAt: '2026-05-20T09:00:00.000Z',
+        isArchived: false,
+      }
+      replaceSqliteSnapshot(dataPath, {
+        ...sqliteTestSeedAppData,
+        taskTemplates: [template],
+      })
+      await prepareSelectedDateState(dataPath, '2026-05-21')
+      const item = getSqliteAppData(dataPath)!.dayPlanItems[0]
+      const timeBlockSource = timeBlock === 'night' ? 'manual_night' : 'default_day'
+      const reorderedItem = updateSqliteDayPlanItem(dataPath, {
+        id: item.id,
+        timeBlock,
+        timeBlockSource,
+        sortOrder: 99,
+      })
+
+      await prepareSelectedDateState(dataPath, '2026-05-22')
+      await prepareSelectedDateState(dataPath, '2026-05-21')
+      const repeatedPreparation = await prepareSelectedDateState(dataPath, '2026-05-21')
+      const appData = getSqliteAppData(dataPath)!
+
+      expect(appData.dayPlanItems.find((candidate) => candidate.id === item.id)).toEqual(reorderedItem)
+      expect(repeatedPreparation.updated).toBe(false)
+      expect(appData.taskTemplates[0]).toEqual(template)
+      expect(appData.dayPlanItems.find((candidate) => candidate.targetDate === '2026-05-22')).toEqual(
+        expect.objectContaining({ timeBlock: 'day', timeBlockSource: 'default_day', sortOrder: 1 }),
+      )
+
+      updateSqliteDayPlanItem(dataPath, { id: item.id, date: '2026-05-25' })
+      await prepareSelectedDateState(dataPath, '2026-05-21')
+      expect(getSqliteAppData(dataPath)!.dayPlanItems.find((candidate) => candidate.id === item.id)).toEqual(
+        expect.objectContaining({ date: '2026-05-25', timeBlock, timeBlockSource, sortOrder: 99 }),
+      )
+    },
+  )
+
   it('creates recurring items for the selected date inside sqlite state', async () => {
     const dataPath = await createTempDirectory('j-flow-selected-date-')
 

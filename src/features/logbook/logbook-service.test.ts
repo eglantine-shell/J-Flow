@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
   buildLogbookEntryForDate,
@@ -7,7 +7,53 @@ import {
 } from '@/features/logbook/logbook-service'
 import { mockSeedAppData } from '@/mocks'
 
+beforeAll(() => vi.stubEnv('TZ', 'Asia/Shanghai'))
+afterAll(() => vi.unstubAllEnvs())
+
 describe('buildLogbookEntryForDate', () => {
+  it.each([
+    ['2026-05-13T16:00:00.000Z', '00:00'],
+    ['2026-05-13T23:59:59.000Z', '07:59'],
+    ['2026-05-14T00:00:00.000Z', '08:00'],
+    ['2026-05-14T15:59:59.000Z', '23:59'],
+    ['2026-05-14T01:30:00+08:00', '01:30'],
+    ['2026-05-13T18:30:00-07:00', '09:30'],
+  ])('archives completed and deleted items by local date for %s', (timestamp, time) => {
+    const baseItem = {
+      ...mockSeedAppData.dayPlanItems[0],
+      id: 'local-completed',
+      date: '2026-05-12',
+      title: '跨日事项',
+      isNecessary: false,
+      isStepped: false,
+      currentStep: '',
+      status: 'completed' as const,
+      completedAt: timestamp,
+    }
+    const appData = {
+      ...mockSeedAppData,
+      dayPlanItems: [
+        baseItem,
+        { ...baseItem, id: 'local-deleted', status: 'deleted' as const, completedAt: undefined, deletedAt: timestamp },
+      ],
+    }
+
+    const entry = buildLogbookEntryForDate(appData, '2026-05-14')
+    expect(entry.snapshotItems).toEqual([
+      expect.objectContaining({ id: 'local-completed', status: 'completed', time }),
+      expect.objectContaining({ id: 'local-deleted', status: 'deleted' }),
+    ])
+    expect(buildLogbookEntryForDate(appData, '2026-05-13').snapshotItems).toEqual([])
+    expect(buildLogbookEntryForDate(appData, '2026-05-15').snapshotItems).toEqual([])
+
+    const archivedEntry = { ...entry, snapshotItems: [], remark: '保留备注' }
+    const refreshed = refreshExistingLogbookEntryForDate(
+      { ...appData, logbookEntries: [archivedEntry] },
+      '2026-05-14',
+    )
+    expect(refreshed.logbookEntries[0]).toEqual({ ...entry, remark: '保留备注' })
+  })
+
   it('uses stepped display titles in snapshots', () => {
     const entry = buildLogbookEntryForDate(
       {

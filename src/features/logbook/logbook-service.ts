@@ -60,7 +60,7 @@ const resolveDeadlineStatus = (
 
 const buildCompletedSnapshotItems = (appData: AppData, dateKey: string): LogbookSnapshotItem[] =>
   appData.dayPlanItems
-    .filter((item) => item.status === 'completed' && item.completedAt && item.completedAt.slice(0, 10) === dateKey)
+    .filter((item) => item.status === 'completed' && item.completedAt && toDateKey(new Date(item.completedAt)) === dateKey)
     .sort((left, right) => {
       const completedAtCompare = (left.completedAt ?? '').localeCompare(right.completedAt ?? '')
 
@@ -149,7 +149,7 @@ const buildPendingSnapshotItems = (appData: AppData, dateKey: string): LogbookSn
 
 const buildDeletedSnapshotItems = (appData: AppData, dateKey: string): LogbookSnapshotItem[] =>
   appData.dayPlanItems
-    .filter((item) => item.status === 'deleted' && item.deletedAt && item.deletedAt.slice(0, 10) === dateKey)
+    .filter((item) => item.status === 'deleted' && item.deletedAt && toDateKey(new Date(item.deletedAt)) === dateKey)
     .sort(
       (left, right) =>
         (left.deletedAt ?? '').localeCompare(right.deletedAt ?? '') ||

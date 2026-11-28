@@ -2,13 +2,16 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { ensurePreviousDayLogbook } from './daily-logbook'
+import { buildLogbookEntryForDate, ensurePreviousDayLogbook } from './daily-logbook'
 import { getSqliteAppData, replaceSqliteSnapshot } from './sqlite'
 import { sqliteTestSeedAppData } from './test-fixtures'
 
 const tempDirectories: string[] = []
+
+beforeAll(() => vi.stubEnv('TZ', 'Asia/Shanghai'))
+afterAll(() => vi.unstubAllEnvs())
 
 const createTempDirectory = async (prefix: string) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), prefix))
@@ -25,6 +28,53 @@ afterEach(async () => {
 })
 
 describe('electron/daily-logbook', () => {
+  it.each([
+    ['2026-05-13T16:00:00.000Z', '00:00'],
+    ['2026-05-13T23:59:59.000Z', '07:59'],
+    ['2026-05-14T00:00:00.000Z', '08:00'],
+    ['2026-05-14T15:59:59.000Z', '23:59'],
+    ['2026-05-14T01:30:00+08:00', '01:30'],
+    ['2026-05-13T18:30:00-07:00', '09:30'],
+  ])('archives completed and deleted items by local date for %s', (timestamp, time) => {
+    const baseItem = {
+      id: 'local-completed',
+      date: '2026-05-12',
+      timeBlock: 'day' as const,
+      timeBlockSource: 'default_day' as const,
+      sortOrder: 1,
+      source: 'manual_temporary' as const,
+      title: '跨日事项',
+      isNecessary: false,
+      requiresPreparation: false,
+      preparationNotes: '',
+      isSegmented: false,
+      isStepped: false,
+      currentStep: '',
+      nextStep: '',
+      plannedSteps: [],
+      progressState: 'completed' as const,
+      progressPercent: 100,
+      status: 'completed' as const,
+      createdAt: '2026-05-12T09:00:00.000Z',
+      updatedAt: timestamp,
+      completedAt: timestamp,
+    }
+    const appData = {
+      ...sqliteTestSeedAppData,
+      dayPlanItems: [
+        baseItem,
+        { ...baseItem, id: 'local-deleted', status: 'deleted' as const, completedAt: undefined, deletedAt: timestamp },
+      ],
+    }
+
+    expect(buildLogbookEntryForDate(appData, '2026-05-14').snapshotItems).toEqual([
+      expect.objectContaining({ id: 'local-completed', status: 'completed', time }),
+      expect.objectContaining({ id: 'local-deleted', status: 'deleted' }),
+    ])
+    expect(buildLogbookEntryForDate(appData, '2026-05-13').snapshotItems).toEqual([])
+    expect(buildLogbookEntryForDate(appData, '2026-05-15').snapshotItems).toEqual([])
+  })
+
   it('creates the previous day logbook snapshot once from the current sqlite state', async () => {
     const dataPath = await createTempDirectory('j-flow-daily-logbook-')
 
@@ -99,9 +149,9 @@ describe('electron/daily-logbook', () => {
           progressState: 'not_started',
           progressPercent: 0,
           status: 'deleted',
-          createdAt: '2026-05-25T20:30:00.000Z',
-          updatedAt: '2026-05-25T21:30:00.000Z',
-          deletedAt: '2026-05-25T21:30:00.000Z',
+          createdAt: '2026-05-25T20:30:00+08:00',
+          updatedAt: '2026-05-25T21:30:00+08:00',
+          deletedAt: '2026-05-25T21:30:00+08:00',
         },
       ],
       segmentedProgressLogs: [

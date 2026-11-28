@@ -1,5 +1,58 @@
 # 项目交接摘要
 
+## 最新状态（2026-11-28，V3.2.1 GitHub Release 发布准备，优先参考）
+- 用户已明确要求直接上传 Release。
+- 将本轮源码提交到 `codex/release-v3.2.1`，建立 `v3.2.1` 标签；main 的推送会触发网页部署，因此本轮保持 main 和既有网页版本。
+- 发布说明见 `docs/release-v3.2.1.md`；先创建草稿、上传并核对附件，再公开。
+- 附件范围：macOS DMG / blockmap、Windows 源码 ZIP / `.sha256`、统一 `SHA256SUMS.txt`；Windows V3.2.1 exe 仍待真机生成。
+- 不改变之前交付的 ZIP / DMG 字节；发布后补充链接和远端校验结果。
+
+## 最新状态（2026-11-28，V3.2.1 Windows 源码交接包已准备，优先参考）
+- 用户已要求为 Windows 准备当前修复版的源码交接包。
+- 交接说明：`windows-handoff-v3.2.1.md`；包含打包步骤、24 项专项测试、126 通过 / 1 既有失败、32 处既有类型诊断与 Windows 历史环境问题。
+- 交接包命名：`J-Flow-V3.2.1-win-handoff-source-20261128.zip`；最终 SHA256 以随包 `.zip.sha256` 为准。
+- 包内使用当前工作区源码，包含未提交的三项修复与新增回归测试，根目录直接包含 `package.json`；Windows 必须重新安装依赖、生成 ICO 并打包。
+- ZIP 含 143 个文件，约 3 MiB；已校验 CRC、全部入包文件内容与工作区一致、必需文件、排除项、版本 / artifact 命名及可写图标。
+- 已排除依赖 / 缓存、构建产物、旧 ZIP、环境文件、数据库 / 备份与临时测试副本；打包时不依赖 Git 提交状态。
+- Windows V3.2.1 exe 仍未生成，接收端按新交接说明构建和真机点检；旧 V3.2 exe / ZIP 不得改名当作新包使用。
+
+## 最新状态（2026-11-28，V3.2.1 macOS 修复包已完成，优先参考）
+- 用户已确认下方三项修复的 Electron 独立副本测试可用，并明确要求打包。
+- 当前 `package.json version = 3.2.1`，各平台后续 artifact 命名已同步为 V3.2.1；本轮仅生成 macOS arm64 产物。
+- 产物：
+  - `release/J-Flow-V3.2.1.dmg`（119999404 bytes）
+  - `release/J-Flow-V3.2.1.dmg.blockmap`
+  - `release/mac-arm64/J-Flow.app`
+- SHA256：
+  - DMG：`53e6cb8bdd4a3312397e16b2feba680e04bf3584d409c055b731d3cfcb1b3fdb`
+  - blockmap：`989995cc4a71fab275eb6524199d6969b6d087dd62ad219ca27e91fd716e6fc7`
+- 验证通过：标准 `package:mac`、DMG verify / imageinfo / 只读挂载、包内版本与图标、ad-hoc 签名完整性。
+- app.asar 的主进程及 renderer 与当前构建逐文件一致，确认包含重复事项排序 / 日夜保留、本地日期日志归档、全部清单下场景筛选三项修复；不包含测试副本、SQLite 数据或临时启动脚本。
+- 未使用开发者证书、未公证；未安装到 `/Applications`，未发布 GitHub Release。
+- Windows V3.2.1 未打包；旧 `release/J-Flow-V3.2-win-*.exe` 与 `J-Flow-V3.2-win-handoff-source-20260718.zip` 不含本轮修复，不应误标为 V3.2.1。
+- 旧 V3.2 DMG / exe 保留；业务规则、schema 和下方未获准修复的其他问题保持原边界。
+
+## 最新状态（2026-11-28，已确认的排序 / 日志日期 / 种草筛选修复完成，优先参考）
+- 用户先要求只读整体排查，随后确认只修复排查项 2 / 3 / 4，并已确认实施计划。
+- 已修复：
+  - 重复 Todo：已生成实例保留手动 `sortOrder / timeBlock / timeBlockSource`；新实例仍继承模板默认值。桌面端与前端生成路径均已修复。
+  - 日志：完成 / 删除时间先解析为 `Date`，再按本地日期归档，修复本地凌晨事项被归到前一天；自动归档与前端刷新路径均已修复。
+  - 种草筛选：选“全部”清单时继续执行场景筛选；多场景仍按任一命中，排序与计数沿用现有逻辑。
+- 实现保持最小范围：5 个业务源文件，4 个回归测试文件及本轮开发 / 交接记录；无新依赖、持久化字段、数据库 migration 或产品规则。
+- 验证：
+  - 排序 / 日志专项测试 24 项通过。
+  - 源码全量测试（排除 `dist-electron`）126 项通过、1 项既有失败：`storage.desktop.test.ts` 模拟 `window` 缺少 `location`。
+  - Electron 类型检查、`build:desktop`、`git diff --check` 通过。
+  - 前端实际类型检查仍有原有 32 处报错，与修改前诊断对照无新增或变化。
+  - 临时内存组件 smoke：8 项种草筛选、计数、排序组合通过。
+- 交付边界：
+  - 本条描述打包前阶段；随后用户已确认测试通过，macOS V3.2.1 交付见上方记录。下方 2026-07-18 的 V3.2 DMG / exe / 源码 ZIP 均不含本轮修复。
+  - 用户随后要求打开 Electron 测试，已启动 `J-Flow 修复测试版（独立副本）`，原生窗口确认主界面和数据正常显示；用户已反馈可用。
+  - 正式版原本正在运行；测试版通过只读在线备份复制当前数据，独立使用 `/private/tmp/jflow-fix234-preview-ya14rS/data`，副本同步目标已清除，正式数据未改写。
+  - 临时启动入口为 `/private/tmp/jflow-fix234-preview-ya14rS/bootstrap.cjs`，加载当前工作区构建结果；测试操作只保存在副本中。
+  - 不批量重算历史日志，不自动恢复已经被覆盖的旧排序。
+  - 其他排查项（自动保存、同步完整性、错过“完成后重复”命中日）尚未获准修复，不应混入本轮。
+
 ## 最新状态（2026-07-18，V3.2 坚果云 `.tmp` 写入兼容热修完成，优先参考）
 - 本轮重新排查 Win A / Win B 可互通，但 Mac C 与 Windows 最新内容无法互通的问题。
 - 过程结论：
