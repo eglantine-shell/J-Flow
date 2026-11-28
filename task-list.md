@@ -513,7 +513,8 @@
 - DMG SHA256：`53e6cb8bdd4a3312397e16b2feba680e04bf3584d409c055b731d3cfcb1b3fdb`。
 - Windows V3.2.1 尚未打包；旧 V3.2 exe 与旧源码交接 ZIP 不含本轮修复。
 - Windows 源码交接包已准备：`J-Flow-V3.2.1-win-handoff-source-20261128.zip`，含 143 个文件并通过内容校验；说明为 `windows-handoff-v3.2.1.md`，最终校验值见随包 `.zip.sha256`。
-- 未安装替换正式版，未发布 GitHub Release；不自动回填旧排序或历史日志。
+- GitHub [V3.2.1 Release](https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1) 已公开，5 个附件远端大小与 SHA256 核对通过；源码已推送到 `codex/release-v3.2.1`，tag `v3.2.1` 锚定 `49949f2`。
+- main 和既有网页部署保持不变；Windows exe 待真机验证后补充。不自动回填旧排序或历史日志。
 
 ---
 

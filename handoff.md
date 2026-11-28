@@ -1,11 +1,14 @@
 # 项目交接摘要
 
-## 最新状态（2026-11-28，V3.2.1 GitHub Release 发布准备，优先参考）
+## 最新状态（2026-11-28，V3.2.1 GitHub Release 已公开，优先参考）
 - 用户已明确要求直接上传 Release。
-- 将本轮源码提交到 `codex/release-v3.2.1`，建立 `v3.2.1` 标签；main 的推送会触发网页部署，因此本轮保持 main 和既有网页版本。
-- 发布说明见 `docs/release-v3.2.1.md`；先创建草稿、上传并核对附件，再公开。
-- 附件范围：macOS DMG / blockmap、Windows 源码 ZIP / `.sha256`、统一 `SHA256SUMS.txt`；Windows V3.2.1 exe 仍待真机生成。
-- 不改变之前交付的 ZIP / DMG 字节；发布后补充链接和远端校验结果。
+- Release：https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1 （ID `461508762`，非草稿、非预发布，最新 Release）。
+- 源码提交 `49949f2795ec27d601e65b2c63d4bfc28f155038` 已推送到 `codex/release-v3.2.1`，annotated tag `v3.2.1` 锚定该 commit；发布后文档记录另行提交，tag 不移动。
+- main 仍为 `61b62a42f05d865524cd58b49d79d66fd4397690`，保持既有网页部署；本轮不合并发布分支到 main，以免触发未验收的网页构建 / 部署。
+- 发布说明见 `docs/release-v3.2.1.md`；已先创建草稿、上传并核对附件，再公开。
+- 5 个附件：macOS DMG / blockmap、Windows 源码 ZIP / `.sha256`、统一 `SHA256SUMS.txt`；GitHub 返回的全部附件大小、上传状态和 SHA256 与本地一致。
+- Windows V3.2.1 exe 仍待真机生成并补充；未重传旧 exe 或改动旧 Release。
+- 之前交付的 ZIP / DMG 字节未变；ZIP 中业务代码、测试、版本配置和锁文件与发布源码一致，后续仅发布记录发生更新。
 
 ## 最新状态（2026-11-28，V3.2.1 Windows 源码交接包已准备，优先参考）
 - 用户已要求为 Windows 准备当前修复版的源码交接包。

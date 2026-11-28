@@ -9,10 +9,20 @@
 - 新增 `docs/release-v3.2.1.md` 作为本次发布说明；如实区分可安装的 macOS DMG 与 Windows 源码交接 ZIP，不重传旧 exe 冒充新版本。
 - GitHub 连接器不提供 Release 附件上传接口，本轮使用本机已配置的 GitHub 认证；先建立草稿，核对附件后再公开。
 
-### 发布进度
-- 待提交对应源码、推送发布分支 / 标签，上传 macOS DMG / blockmap、Windows 源码 ZIP / 校验文件与统一 `SHA256SUMS.txt`。
+### 发布结果与验证
+- 已提交源码：`49949f2795ec27d601e65b2c63d4bfc28f155038`（`Release J-Flow V3.2.1`），推送 `codex/release-v3.2.1` 并建立对应的 annotated tag `v3.2.1`。
+- 已公开 https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1 ，Release ID 为 `461508762`，非草稿、非预发布，设置为最新 Release。
+- 5 个附件均已上传并核对 GitHub 返回的大小、状态和 SHA256：
+  - `J-Flow-V3.2.1.dmg`（119999404 bytes）
+  - `J-Flow-V3.2.1.dmg.blockmap`（127348 bytes）
+  - `J-Flow-V3.2.1-win-handoff-source-20261128.zip`（3171937 bytes）
+  - `J-Flow-V3.2.1-win-handoff-source-20261128.zip.sha256`（112 bytes）
+  - `SHA256SUMS.txt`（408 bytes）
+- 远端 tag 已解析并核对到上述源码 commit；发布前草稿附件集合完整、无多余附件，全部为 `uploaded` 状态，SHA256 与本地逐一一致。
+- `README.md`、`handoff.md`、`task-list.md` 已同步发布链接和平台状态；发布后的文档回写作为后续提交，版本 tag 保持锚定已发布的源码 commit。
 - Windows 已交付的 ZIP 保持原始字节和校验值；它的业务代码、测试、版本配置和锁文件会与发布源码核对，后续仅发布记录发生更新。
-- 未修改业务逻辑、CI 流程或既有 Release，未改变未公证的自用分发方式。
+- 已核对 ZIP 的业务源码、4 个回归测试、package.json 和 pnpm-lock.yaml 与发布源码一致。
+- 未修改业务逻辑、CI 流程或既有 Release，未改变未公证的自用分发方式；main 保持原 commit，网页部署未被本轮发布触发。
 
 ## 2026-11-28（V3.2.1：Windows 源码交接包）
 

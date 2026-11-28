@@ -252,7 +252,7 @@ J-Flow 不提供账号系统，也不提供自己的云服务。你可以选择�
 > 如果同步文件夹放在坚果云、OneDrive 等第三方云盘目录中，请确认对应云盘客户端正在运行，并已开启需要的文件夹同步。
 
 当前桌面版产物：
-- macOS：`J-Flow-V3.2.1.dmg`（arm64，当前本地修复包）
+- macOS：[J-Flow-V3.2.1.dmg](https://github.com/eglantine-shell/J-Flow/releases/download/v3.2.1/J-Flow-V3.2.1.dmg)（arm64）
 - Windows：`J-Flow-V3.2-win-setup.exe`
 - Windows：`J-Flow-V3.2-win-portable.exe`
 
@@ -269,11 +269,13 @@ J-Flow 不提供账号系统，也不提供自己的云服务。你可以选择�
 
 Releases：
 - GitHub Releases：<https://github.com/eglantine-shell/J-Flow/releases>
-- 本地 V3.2.1 macOS 修复包尚未上传 GitHub Release；本轮不改变线上发布状态。
+- [V3.2.1 Release](https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1) 已公开，包含 macOS DMG / blockmap、Windows 源码交接 ZIP / 校验文件及 `SHA256SUMS.txt`。
+- 对应源码标签为 `v3.2.1`，发布源码及记录在 `codex/release-v3.2.1`；main 与既有网页部署保持不变。
 - 当前建议通过 GitHub Releases 分发与下载：
-  - `J-Flow-V3.2.1.dmg`（待上传）
+  - `J-Flow-V3.2.1.dmg`
   - `J-Flow-V3.2-win-setup.exe`
   - `J-Flow-V3.2-win-portable.exe`
+- Windows V3.2.1 交接包是开发打包用源码，不是 exe；新安装包完成真机验证后再补充到 V3.2.1 Release。
 
 V3.2.1 macOS SHA256：
 - `J-Flow-V3.2.1.dmg`：`53e6cb8bdd4a3312397e16b2feba680e04bf3584d409c055b731d3cfcb1b3fdb`
