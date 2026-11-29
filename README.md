@@ -247,21 +247,20 @@ J-Flow 不提供账号系统，也不提供自己的云服务。你可以选择�
 - `V3`：整合原 V2.4 大更新，包含备注替代准备、夜间新增默认归属、拔草删除语义重构、分步 Todo、真实 UI 使用教学，以及重复 Todo 日夜归属修复。
 - `V3.1`：已完成分步 Todo 优化，支持一次安排多个后续步骤，并同步更新真实 UI 教学与教学 demo 日期逻辑。
 - `V3.2`：修复 V3/V3.1 模型升级后的双端同步 repair、分步 Todo 日志快照显示当前步骤，并改进本地文件夹同步在第三方云盘目录中的稳定性。
-- `V3.2.1`：修复重复 Todo 当天排序与日夜归属被覆盖、凌晨日志日期错误，以及“全部”清单下场景筛选失效；macOS 已完成 Electron 手工测试与 DMG 校验。
+- `V3.2.1`：修复重复 Todo 当天排序与日夜归属被覆盖、凌晨日志日期错误，以及“全部”清单下场景筛选失效；macOS 已完成 Electron 手工测试与 DMG 校验，Windows 两个 exe 已完成用户真机验证。
 
 > 如果同步文件夹放在坚果云、OneDrive 等第三方云盘目录中，请确认对应云盘客户端正在运行，并已开启需要的文件夹同步。
 
 当前桌面版产物：
 - macOS：[J-Flow-V3.2.1.dmg](https://github.com/eglantine-shell/J-Flow/releases/download/v3.2.1/J-Flow-V3.2.1.dmg)（arm64）
-- Windows：`J-Flow-V3.2-win-setup.exe`
-- Windows：`J-Flow-V3.2-win-portable.exe`
+- Windows：[J-Flow-V3.2.1-win-setup.exe](https://github.com/eglantine-shell/J-Flow/releases/download/v3.2.1/J-Flow-V3.2.1-win-setup.exe)
+- Windows：[J-Flow-V3.2.1-win-portable.exe](https://github.com/eglantine-shell/J-Flow/releases/download/v3.2.1/J-Flow-V3.2.1-win-portable.exe)
 
 平台状态：
 - macOS：V3.2.1 已通过独立数据副本的 Electron 手工测试，并完成 DMG 完整性、挂载、版本与资源检查；
 - Windows：
-  - V3.2 Windows 包已完成真机打包；
-  - V3.2.1 尚未打包，现有 V3.2 exe 不包含本轮三项修复；
-  - V3.2.1 源码交接包已准备，Windows 构建与验收步骤见 [Windows 交接说明](windows-handoff-v3.2.1.md)；
+  - V3.2.1 两个 exe 已完成真机打包，并由用户于 2026-11-29 确认验证通过；
+  - V3.2.1 源码交接 ZIP 继续保留供开发构建使用，步骤见 [Windows 交接说明](windows-handoff-v3.2.1.md)；
   - 推荐普通用户优先下载 `setup`；
   - `portable` 首次启动需要自解包，启动时间通常更长；
 - Web：V2 版本保留为在线参考版本；
@@ -269,21 +268,25 @@ J-Flow 不提供账号系统，也不提供自己的云服务。你可以选择�
 
 Releases：
 - GitHub Releases：<https://github.com/eglantine-shell/J-Flow/releases>
-- [V3.2.1 Release](https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1) 已公开，包含 macOS DMG / blockmap、Windows 源码交接 ZIP / 校验文件及 `SHA256SUMS.txt`。
+- [V3.2.1 Release](https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1) 提供 macOS DMG / blockmap、Windows setup / portable、源码交接 ZIP / 校验文件及 `SHA256SUMS.txt`。
 - 对应源码标签为 `v3.2.1`，发布源码及记录在 `codex/release-v3.2.1`；main 与既有网页部署保持不变。
 - 当前建议通过 GitHub Releases 分发与下载：
   - `J-Flow-V3.2.1.dmg`
-  - `J-Flow-V3.2-win-setup.exe`
-  - `J-Flow-V3.2-win-portable.exe`
-- Windows V3.2.1 交接包是开发打包用源码，不是 exe；新安装包完成真机验证后再补充到 V3.2.1 Release。
+  - `J-Flow-V3.2.1-win-setup.exe`
+  - `J-Flow-V3.2.1-win-portable.exe`
+- Windows V3.2.1 交接 ZIP 是开发打包用源码；直接安装请下载 setup 或 portable。
 
 V3.2.1 macOS SHA256：
 - `J-Flow-V3.2.1.dmg`：`53e6cb8bdd4a3312397e16b2feba680e04bf3584d409c055b731d3cfcb1b3fdb`
 
-历史 V3.2 macOS SHA256（旧包保留）：
+V3.2.1 Windows SHA256：
+- `J-Flow-V3.2.1-win-portable.exe`：`3f10726e186cb823d8814eedb02186b4ba9fc97dd56909539ebe32562182b2ef`
+- `J-Flow-V3.2.1-win-setup.exe`：`2276ab7abd5d4d3770dc0f117c0a6a9ed9f94899d75187c11a751ec9a0e5e4f3`
+
+历史 V3.2 macOS SHA256（GitHub 旧 Release 保留）：
 - `J-Flow-V3.2.dmg`：`b702cbf4e7c1e2522040430d1d095c1894da48853a6fa8109f6e9fb34691d7cc`
 
-V3.2 Windows SHA256：
+历史 V3.2 Windows SHA256（GitHub 旧 Release 保留）：
 - `J-Flow-V3.2-win-portable.exe`：`543469A6285B02C1B1D7980B150F3ED379BAE48EBC31E365848008E3F2FAE3DE`
 - `J-Flow-V3.2-win-setup.exe`：`3FE02510528C184C563DF399461CAE7A0F5FCE38AEB78FAA588B050087452D5E`
 

@@ -1,5 +1,33 @@
 # Dev Log
 
+## 2026-11-29（V3.2.1：补充 Windows 安装包与清理本机 release）
+
+### 用户授权与收到的产物
+- 用户确认 Windows 两个 exe 已在真机验证通过，已放入本机 `release/`，要求补到现有 V3.2.1 Release，并清理本机 `release/` 仅保留最新版。
+- `J-Flow-V3.2.1-win-portable.exe`：94444051 bytes；SHA256 `3f10726e186cb823d8814eedb02186b4ba9fc97dd56909539ebe32562182b2ef`。
+- `J-Flow-V3.2.1-win-setup.exe`：104453547 bytes；SHA256 `2276ab7abd5d4d3770dc0f117c0a6a9ed9f94899d75187c11a751ec9a0e5e4f3`。
+- 已读取 PE 版本资源：两个文件 `ProductName = J-Flow`，`ProductVersion / FileVersion = 3.2.1`。Windows 运行结果来自用户确认，本机未运行 exe。
+- 本轮只收到两个 exe，没有 setup blockmap 或 win-unpacked 目录，不虚构其产物或额外测试结果。
+
+### 补发结果与验证
+- 两个 exe 已上传到同一个 Release ID `461508762`，链接仍为 https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1 。
+- 发布说明已补充 Windows setup / portable 下载、用户真机验证结果与各自 SHA256，保留原 macOS 与源码交接附件。
+- 统一校验文件从 408 bytes 更新为 599 bytes，补充两个 exe 的校验记录；新 SHA256 为 `675b4c27103c9af33fd3c563ab9990c919bbe3042eccd841fd518c0bd799a4c8`。
+- 校验文件替换时先上传并核对新清单，再删除该 Release 的旧清单并将新清单改回 `SHA256SUMS.txt`；最终 7 个附件的名称、上传状态、大小和 SHA256 与本地逐一一致，无遗留的暂存清单。
+- macOS DMG / blockmap、源码 ZIP / `.sha256` 内容未变；`latest-mac.yml` 的版本、大小与 SHA512 对应当前 DMG，mac-arm64 内 app 版本为 `3.2.1`。
+
+### 本机 release 清理结果
+- 在远端上传及全部校验通过后，按用户授权删除本机 `release/` 内 13 项旧安装包 / blockmap / 缓存，共 758833602 bytes（约 724 MiB）。
+- 删除的旧版本为 V3、V3.1、V3.2；同时移除 `.icon-icns`、`.DS_Store` 和 builder-debug.yml。
+- 仅保留 7 项：V3.2.1 的两个 exe、DMG / blockmap、SHA256SUMS.txt、latest-mac.yml、mac-arm64。
+- 清理前重新核对全部最新附件内容，清理后目录清单与保留名单完全一致。
+- GitHub 历史 Release、仓库根目录的源码 ZIP 与用户数据均未删除。
+
+### 文档与源码边界
+- 更新 README、发布说明、Windows 交接说明、任务清单、dev-log 与 handoff，并在 `codex/release-v3.2.1` 同步记录。
+- 未修改业务代码，因此不重复未变更代码的测试；沿用已记录的 Mac 测试基线和用户本次确认的 Windows 真机结果。
+- main 和 `v3.2.1` tag 保持原提交，不触发网页部署，不重新打包或改写收到的 exe。
+
 ## 2026-11-28（V3.2.1：GitHub Release 发布）
 
 ### 用户授权与发布安排

@@ -1,5 +1,16 @@
 # 项目交接摘要
 
+## 最新状态（2026-11-29，V3.2.1 Windows 已补发、本机 release 已清理，优先参考）
+- 用户已将 Windows setup / portable 放入本机 `release/`，并明确确认 Windows 真机验证通过；要求补到同一个 V3.2.1 Release 并清理本机旧版。
+- portable：94444051 bytes；SHA256 `3f10726e186cb823d8814eedb02186b4ba9fc97dd56909539ebe32562182b2ef`。
+- setup：104453547 bytes；SHA256 `2276ab7abd5d4d3770dc0f117c0a6a9ed9f94899d75187c11a751ec9a0e5e4f3`。
+- 本机已核对两个 PE 文件的 ProductName 为 J-Flow，ProductVersion / FileVersion 均为 `3.2.1`。没有回传 setup blockmap 或 Windows unpacked 目录。
+- 两个 exe 已补到 https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1 （同一 Release ID `461508762`）；发布说明已更新，最终 7 个附件的上传状态、大小和 SHA256 与本地一致。
+- `SHA256SUMS.txt` 已更新为 599 bytes / SHA256 `675b4c27103c9af33fd3c563ab9990c919bbe3042eccd841fd518c0bd799a4c8`，包含 Windows 两个 exe；原 macOS 和源码 ZIP / 校验附件内容不变。
+- 本机 `release/` 已清理 13 项旧版本 / 缓存，共 758833602 bytes（约 724 MiB）。
+- 本机仅保留 V3.2.1 的两个 exe、DMG / blockmap、SHA256SUMS.txt、latest-mac.yml、mac-arm64；元数据与 app 版本均核对为当前 V3.2.1。
+- GitHub 历史 Release、根目录源码 ZIP 和用户数据未删除；版本 tag / main 未移动，文档记录继续同步到 `codex/release-v3.2.1`。
+
 ## 最新状态（2026-11-28，V3.2.1 GitHub Release 已公开，优先参考）
 - 用户已明确要求直接上传 Release。
 - Release：https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1 （ID `461508762`，非草稿、非预发布，最新 Release）。

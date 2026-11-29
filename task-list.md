@@ -511,10 +511,12 @@
 - 专项测试 24 项通过，筛选组合 smoke 8 项通过；源码全量测试 126 项通过、1 项既有失败；前端原有 32 处类型报错未增加。
 - macOS arm64 安装包已生成并校验：`release/J-Flow-V3.2.1.dmg`。
 - DMG SHA256：`53e6cb8bdd4a3312397e16b2feba680e04bf3584d409c055b731d3cfcb1b3fdb`。
-- Windows V3.2.1 尚未打包；旧 V3.2 exe 与旧源码交接 ZIP 不含本轮修复。
+- Windows V3.2.1 setup / portable 已由用户于 2026-11-29 完成真机验证并回传，本机核对文件 / 产品版本均为 3.2.1。
+- portable SHA256：`3f10726e186cb823d8814eedb02186b4ba9fc97dd56909539ebe32562182b2ef`；setup SHA256：`2276ab7abd5d4d3770dc0f117c0a6a9ed9f94899d75187c11a751ec9a0e5e4f3`。
 - Windows 源码交接包已准备：`J-Flow-V3.2.1-win-handoff-source-20261128.zip`，含 143 个文件并通过内容校验；说明为 `windows-handoff-v3.2.1.md`，最终校验值见随包 `.zip.sha256`。
-- GitHub [V3.2.1 Release](https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1) 已公开，5 个附件远端大小与 SHA256 核对通过；源码已推送到 `codex/release-v3.2.1`，tag `v3.2.1` 锚定 `49949f2`。
-- main 和既有网页部署保持不变；Windows exe 待真机验证后补充。不自动回填旧排序或历史日志。
+- GitHub [V3.2.1 Release](https://github.com/eglantine-shell/J-Flow/releases/tag/v3.2.1) 已公开并补充两个 Windows exe，7 个附件远端大小与 SHA256 核对通过；源码已推送到 `codex/release-v3.2.1`，tag `v3.2.1` 锚定 `49949f2`。
+- 按用户要求清理本机 release，仅保留 V3.2.1 产物 / 校验文件 / 最新元数据和构建目录；移除 13 项旧版本 / 缓存，约 724 MiB。GitHub 历史版本保留。
+- main 和既有网页部署保持不变。不自动回填旧排序或历史日志。
 
 ---
 
